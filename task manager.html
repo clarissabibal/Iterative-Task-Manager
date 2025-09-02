@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Task Manager</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      margin: 0;
+      padding: 20px;
+      color: #179c65;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color:  #22a875;
+    }
+    .controls {
+      max-width: 400px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    input[type="text"], select, button {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 3px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color:  #169273;
+      box-shadow: 0 0 2px #187566;
+    }
+    button {
+      background: #f1f5f9;
+      color: #111827;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e2e8f0;
+    }
+
+    #task-board {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 25px;
+      flex-wrap: wrap;
+    }
+    .column {
+      width: 260px;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      text-align: left;
+    }
+    .column h3 {
+      margin-top: 0;
+      font-size: 16px;
+      color:  #17866b;
+      border-bottom: 2px solid #bfdbfe;
+      padding-bottom: 5px;
+    }
+    .task {
+      background: #ffffff;
+      border-left: 4px solid;
+      padding: 8px;
+      margin: 8px 0;
+      border-radius: 5px;
+      cursor: grab;
+      font-size: 14px;
+    }
+
+    
+    .low { border-color: #038573; background: #eff6ff; }
+    .medium { border-color: #119982; background: #e0f2fe; }
+    .high { border-color: #10917f; background: #dbeafe; }
+
+    .droptarget {
+      min-height: 50px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Interactive Task Manager</h1>
+
+  <div class="controls">
+    <input type="text" id="newTask" placeholder="New task">
+    <select id="priority">
+      <option value="low">Low Priority</option>
+      <option value="medium">Medium Priority</option>
+      <option value="high">High Priority</option>
+    </select>
+    
+    <button onclick="addTask()">Add Task</button>
+    <input type="text" id="search" placeholder="Search tasks..." onkeyup="searchTasks()">
+    <button onclick="clearSearch()">Clear</button>
+  </div>
+
+  <div id="task-board">
+    <div class="column droptarget" id="todo" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <h3>To Do</h3>
+      <div class="task high" draggable="true" ondragstart="dragStart(event)"></div>
+
+
+    </div>
+    <div class="column droptarget" id="inprogress" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <h3>In Progress</h3>
+      <div class="task medium" draggable="true" ondragstart="dragStart(event)"></div>
+    </div>
+    <div class="column droptarget" id="done" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <h3>Done</h3>
+      <div class="task high" draggable="true" ondragstart="dragStart(event)"></div>
+    </div>
+  </div>
+
+  <script>
+    function dragStart(event) {
+      event.dataTransfer.setData("text/plain", event.target.outerHTML);
+      event.dataTransfer.setData("sourceId", event.target.parentElement.id);
+      event.target.classList.add("dragging");
+    }
+
+    function allowDrop(event) {
+      event.preventDefault();
+    }
+
+    function drop(event) {
+      event.preventDefault();
+      let sourceId = event.dataTransfer.getData("sourceId");
+      let sourceContainer = document.getElementById(sourceId);
+
+      let draggedElement = sourceContainer.querySelector(".dragging");
+      if (draggedElement) {
+        draggedElement.classList.remove("dragging");
+        event.target.closest(".droptarget").appendChild(draggedElement);
+      }
+    }
+
+    function addTask() {
+      let taskInput = document.getElementById("newTask");
+      let priority = document.getElementById("priority").value;
+      let todoColumn = document.getElementById("todo");
+
+      if (taskInput.value.trim() === "") return;
+
+      let newTask = document.createElement("div");
+      newTask.className = "task " + priority;
+      newTask.innerText = taskInput.value;
+      newTask.setAttribute("draggable", "true");
+      newTask.setAttribute("ondragstart", "dragStart(event)");
+
+      todoColumn.appendChild(newTask);
+      taskInput.value = "";
+    }
+
+    function searchTasks() {
+      let filter = document.getElementById("search").value.toLowerCase();
+      let tasks = document.querySelectorAll(".task");
+
+      tasks.forEach(task => {
+        if (task.innerText.toLowerCase().includes(filter)) {
+          task.style.display = "block";
+        } else {
+          task.style.display = "none";
+        }
+      });
+    }
+
+    function clearSearch() {
+      document.getElementById("search").value = "";
+      searchTasks();
+    }
+  </script>
+</body>
+</html>
